@@ -1,7 +1,13 @@
 OBJECTS = source/loader.o \
 	  source/kmain.o \
 	  source/io.o \
-	  drivers/frame_buffer.o
+	  drivers/frame_buffer.o \
+	  drivers/hardware_interrupt_enabler.o \
+          drivers/interrupt_asm.o \
+          drivers/interrupt_handlers.o \
+          drivers/interrupts.o \
+          drivers/keyboard.o \
+          drivers/pic.o
 
 CC = gcc
 

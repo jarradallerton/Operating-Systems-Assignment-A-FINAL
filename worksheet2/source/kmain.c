@@ -1,5 +1,8 @@
 /* The C function */
 #include "frame_buffer.h"
+#include "interrupts.h"
+#include "hardware_interrupt_enabler.h"
+
 int sum_of_three(int arg1, int arg2, int arg3)
 {
     return arg1 + arg2 + arg3;
