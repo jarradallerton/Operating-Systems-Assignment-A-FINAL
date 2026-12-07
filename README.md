@@ -81,6 +81,6 @@ The screenshot below shows me running make three times to test that it works pro
 - Paul Carter, PC Assembly Language book provided, and the `asm_io` library.
 - lecture slides and worksheets.
 > ai was used for checking over code used to find errors ive made and for helping with commenting my code since i have a bad habit of not doing that. I gave it commands not to write any of its own code and if i got really stuck i asked it for psuedocode,
-> It mainly found syntax errors i made and if i got stuck on a part of the code and i mentioned before hand i asked it for psuedocode of help leading me in the right direction to fixing it.
+> It mainly found syntax errors i made and if i got stuck on a part of the code and i mentioned before hand i asked it for psuedocode of help leading me in the right direction to fixing it. I have also used ai for paragraph structure on my makefile section and formatting for my readme so it took my original readme and rearranged it to flow better, if asked i will provide my original makefile.
 > I have read the pc assembly language book that was in the reading list aswell as i reviewed the slides multiple times to find solutions to my problems before i resorted to ai.
 > Worked alone.
