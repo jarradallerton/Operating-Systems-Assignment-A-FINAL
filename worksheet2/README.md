@@ -124,6 +124,4 @@ you can stop this one with Ctrl+A then x.
 - Erik Helin and Adam Renberg, *The Little Book about OS Development*, chapters 2 to 6.
 - OSDev wiki, "8259 PIC".
 - Module lecture slides and worksheets, including the provided interrupt and keyboard code.
-> AI use: say plainly what you used it for and which parts it wrote or
-> corrected, and that you understand and can explain the submitted code.
-> Name anyone you worked with, or say you worked alone.
+ai was used for checking over code used to find errors ive made and for helping with commenting my code since i have a bad habit of not doing that. I gave it commands not to write any of its own code and if i got really stuck i asked it for psuedocode, It mainly found syntax errors i made and if i got stuck on a part of the code and i mentioned before hand i asked it for psuedocode of help leading me in the right direction to fixing it. I have also used ai for paragraph structure on my makefile section and formatting for my readme so it took my original readme and rearranged it to flow better, if asked i will provide my original makefile. I have read the pc assembly language book that was in the reading list aswell as i reviewed the slides multiple times to find solutions to my problems before i resorted to ai. Worked alone.
