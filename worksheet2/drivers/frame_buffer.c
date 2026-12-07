@@ -115,3 +115,22 @@ void fb_move(unsigned short x, unsigned short y)
     fb_row = y;
     fb_move_cursor(y * 80 + x);
 }
+void fb_newline(void)
+{
+    fb_write_char('\n');
+}
+
+void fb_backspace(void)
+{
+    if (fb_col > 0) {
+        fb_col--;
+    } else if (fb_row > 0) {
+        fb_row--;
+        fb_col = 79;
+    } else {
+        return;
+    }
+
+    fb_write_cell((fb_row * 80 + fb_col) * 2, ' ', fb_fg, fb_bg);
+    fb_move_cursor(fb_row * 80 + fb_col);
+}

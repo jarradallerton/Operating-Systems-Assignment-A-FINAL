@@ -51,4 +51,6 @@ void kmain(void)
 
     fb_move(30, 20);
     fb_write_string("Moved to column 30, row 20");
+    interrupts_install_idt();
+    enable_hardware_interrupts();
 }
