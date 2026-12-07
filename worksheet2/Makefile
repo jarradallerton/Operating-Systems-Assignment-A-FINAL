@@ -1,4 +1,7 @@
-OBJECTS = source/loader.o
+OBJECTS = source/loader.o \
+	  source/kmain.o \
+	  source/io.o \
+	  drivers/frame_buffer.o
 
 CC = gcc
 
