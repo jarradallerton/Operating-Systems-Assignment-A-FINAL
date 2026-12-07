@@ -45,25 +45,31 @@ you can stop this one with Ctrl+A then x.
 
 ## Task 2: calling C from assembler
 
-> Explain the stack setup (4096 bytes in .bss, ESP pointed at the top because
-> the stack grows down).
-> Explain the cdecl call: arguments pushed right to left, `call`, result in
-> EAX, `add esp` to remove the arguments.
-> Describe your three functions and the values you passed.
-> Explain the screenshot: EBX=6, ECX=7, EDX=1e (30 in decimal).
+> The C code needs a stack which is done in loader.s. Loader.s reserves 4096 bytes in .bss (kernal_stack) and sets ESP to kernel_stack + kernel_stack_size, at the top becase the stack grows down
+> the cdecl: arguements are pushed from right to left, then call pushes the return address and jumps, this results it coming back as EAX and the calller removes the arguements with add esp,12 or add esp, 8
+> extern also tells the nasm the function is defined in another file; then the linker joins.
+> my functions are sum_of_three(1,2,3), larger_of_two(7,4),product_of_two(6,5)
+> each result is then copied out of EAX into EBX,ECX and EDX because the next call will overwrite EAX
+> The screenshots show the results
+> the c file is complied with -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs, this is because a kernal has no C library
+
 
 ![Register dump showing the three results](screenshots/part1_task2_c_function_results.png)
 
 ## Task 3: framebuffer driver
 
-> Explain memory-mapped I/O at 0x000B8000, two bytes per cell, the colour
-> byte, and the cursor through ports 0x3D4 and 0x3D5 using outb.
-> List your functions (fb_clear, fb_set_colour, fb_write_char,
-> fb_write_string, fb_write_int, fb_move, fb_newline, fb_backspace) with one
-> line each on how it works.
-> Mention wrapping at column 80, clearing at row 25, and how fb_write_int
-> handles 0 and negative numbers.
-> Note the change from the book: background in the high four bits.
+> The screen of my kernal is 80 by 25, memory mapped at 0x000B8000. writing that changes the screen directly
+> Each cell in the kernel is two bytes: the ascii character, then a colour byte with a background in the high 4 bits and then the foreground in the low 4. This is from the books example
+> The cursor is separate hardware reached through the I/O ports: which send 14 to 0x3D4 then the high byte position 0x3D5, then 15 and the low byte. C cannot run the out instruction, so the outb within the io.s does it for it.
+> i used fb_write_cell and fb_move_cursor which i got from the os book and my kernel is built around it
+    > fb_clear writes a space to all 2000 cells and homes the cursor.
+    > fb_set_colour stores the colours used from then on.
+    > fb_write_char writes at (row * 80 + col) * 2, handles \n, wraps at column 80, clears at row 25, then moves the cursor.
+    > fb_write_string calls fb_write_char until the 0 byte.
+    > fb_write_int prints 0 directly, prints - for negatives, collects digits with % 10 and / 10 into an array and prints them in reverse.
+    > fb_move sets the column and row.
+> the limitation of this is when the screen fills it clears rather than scrolling.
+
 
 ![First character written to cell 0](screenshots/part1_task3_first_character.png)
 
