@@ -9,7 +9,8 @@
 #define INPUT_BUFFER_SIZE 256
 
 u8int input_buffer[INPUT_BUFFER_SIZE];
-u8int buffer_index = 0;
+u32int write_index = 0;
+u32int read_index = 0;
 
 struct IDTDescriptor idt_descriptors[INTERRUPTS_DESCRIPTOR_COUNT];
 struct IDT idt;
@@ -43,6 +44,7 @@ void interrupts_install_idt()
     // Unmask keyboard interrupt (IRQ1)
     outb(0x21, inb(0x21) & ~(1 << 1));
 }
+
 void interrupt_handler(__attribute__((unused)) struct cpu_state cpu, u32int interrupt, __attribute__((unused)) struct stack_state stack) {
     u8int input;
     u8int ascii;
@@ -59,6 +61,13 @@ void interrupt_handler(__attribute__((unused)) struct cpu_state cpu, u32int inte
                         ascii = keyboard_scan_code_to_ascii(input);
                         if (ascii != 0) {
 
+                            // Store the character in the circular buffer, unless it is full
+                            u32int next_write = (write_index + 1) % INPUT_BUFFER_SIZE;
+                            if (next_write != read_index) {
+                                input_buffer[write_index] = ascii;
+                                write_index = next_write;
+                            }
+
                             // We have detected a backspace
                             if (ascii == '\b') {
                                 fb_backspace();
@@ -74,8 +83,6 @@ void interrupt_handler(__attribute__((unused)) struct cpu_state cpu, u32int inte
                         }
                     }
                 }
-
-                buffer_index = (buffer_index + 1) % INPUT_BUFFER_SIZE;
             }
 
             pic_acknowledge(interrupt);
@@ -83,5 +90,43 @@ void interrupt_handler(__attribute__((unused)) struct cpu_state cpu, u32int inte
 
         default:
             break;
+    }
+}
+
+u8int getc(void)
+{
+    if (read_index == write_index) {
+        return 0;
+    }
+
+    u8int c = input_buffer[read_index];
+    read_index = (read_index + 1) % INPUT_BUFFER_SIZE;
+    return c;
+}
+
+u32int readline(char *buffer, u32int size)
+{
+    u32int count = 0;
+
+    while (1) {
+        u8int c = getc();
+
+        if (c == 0) {
+            continue;
+        }
+
+        if (c == '\n') {
+            buffer[count] = 0;
+            return count;
+        }
+
+        if (c == '\b') {
+            if (count > 0) {
+                count--;
+            }
+        } else if (count < size - 1) {
+            buffer[count] = c;
+            count++;
+        }
     }
 }

@@ -44,5 +44,6 @@ void interrupts_install_idt();
 void load_idt(u32int idt_address);
 void interrupt_handler_33();
 void interrupt_handler_14();
-
+u8int getc(void);
+u32int readline(char *buffer, u32int size);
 #endif /* INCLUDE_INTERRUPTS */
