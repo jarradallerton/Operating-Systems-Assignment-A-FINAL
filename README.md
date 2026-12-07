@@ -60,14 +60,21 @@ from the `asm_io` file that was given by the task and they do not affect the pro
 
 ## Task 3: Makefile
 
-> Explain each part in your own words: why `all` is first, the rule for each
-> program and what it links, the pattern rule with `$<` and `$@`, why nasm
-> needs `-i src/`, why driver.o has its own rule with `-m32`, what `clean`
-> and `.PHONY` do.
-> Explain what the screenshot proves: a full build, "Nothing to be done" on
-> the second run, and only task1 rebuilt after `touch src/task1.asm`.
+The reason i used a makefile was so that i didnt have to constantly type out nasm and gcc by hand each time i needed to. The reason i put 'all' as the first target was because when you just type 'make' with no argument it builds the first target in the file aswell. It depends on 'src/task1' and 'src/task1_2', meaning that one command just builds it all. Everyone of the programs has its own rules that links it to the '.o' file. Some examples of what i did are: 'src/task1' is linked from 'task1.o', 'driver.o' and 'asm_io.o', and 'src/task1_2' from 'task1_2.o', 'driver.o' and 'asm_io.o', both with 'gcc -m32'.
 
-![make clean, make, make again, touch then make](screenshots/ws1_task3_makefile_checks.png)
+Instead of writing a separate rule for every '.asm' file, i used one pattern rule, so any new task i add gets built automatically without me having to change the makefile. The rule is 'src/%.o: src/%.asm', where '%' matches any file name, '$<' is the '.asm' file and '$@' is the '.o' file. 'nasm -f elf' makes a 32-bit ELF object.
+
+I also had to add '-i src/' to the nasm command. The '.asm' files use '%include "asm_io.inc"', make runs from the project root, and nasm only searches the current folder plus '-i' folders, so without it nasm can't find 'asm_io.inc' and the build fails with an error.
+
+'driver.o' needed its own rule. 'driver.c' is C, so the '.asm' pattern rule doesn't match it. 'gcc -c' compiles it without linking, and '-m32' makes it 32-bit, because the assembly files are 32-bit code and everything linked together has to be the same, otherwise the linker gives an error.
+
+I added a 'clean' target so i can delete all the built files and start fresh. It runs 'rm -f src/*.o src/task1 src/task1_2'. The '-f' means rm doesn't complain if a file isn't there, so clean still works even if nothing has been built yet.
+
+I put 'all' and 'clean' under '.PHONY' to tell make they aren't real files. 'all' and 'clean' are commands, not files, so without it, if a file called 'all' or 'clean' was ever made in the folder, make would think it was already up to date and wouldn't run the commands.
+
+The screenshot below shows me running make three times to test that it works properly. Run 1: full build, every command runs. Run 2: 'Nothing to be done for 'all'', because nothing has changed since the last build, so make sees every file is newer than the files it depends on and skips them. Run 3: after 'touch src/task1.asm', only 'task1.o' is rebuilt and 'task1' relinked. This proves make only rebuilds what has actually changed instead of everything, which saves time.
+
+![Makefile test: full build, nothing to be done, rebuild after touch](screenshots/ws1_task3_makefile_checks.png)
 
 ## Sources and help
 
