@@ -27,25 +27,19 @@ from the `asm_io` file that was given by the task and they do not affect the pro
 ### task1.asm
 
 The program adds two integers stored in the memory and prints the outcome.
-It works through the `.data`, `.bss` and `.text` segments, `asm_main`, `print_int`.
-As well as how `driver.c` calls `asm_main`, and why `asm_main` is declared globally.
 
 ![task1 finished and running](screenshots/ws1_task1_build_and_run.png)
 
 ### task1_2.asm
 
 This program reads two integers, prints the sum with messages.
-What `read_int` and `print_string` do, and the difference between
-`mov eax, msg1` and `mov eax, [integer1]`.
-It says which inputs I tested such as positive numbers, negative numbers and a zero.
+I tested it with positive numbers, negative numbers and a zero.
 
 ![task1_2 tested with several inputs](screenshots/ws1_task1_2_input_tests.png)
 
 ## Task 2
 
 ### task2_1.asm
-
-It shows how the loop and the comparison work and what I tested.
 
 | Name and number | Expected | Actual |
 | --- | --- | --- |
@@ -62,8 +56,6 @@ It shows how the loop and the comparison work and what I tested.
 
 ### task2_2.asm
 
-It shows how the array is defined and summed and what I tested.
-
 | Expected | Actual |
 | --- | --- |
 | 5050 | 5050 |
@@ -71,8 +63,6 @@ It shows how the array is defined and summed and what I tested.
 ![task2_2 printing 5050](screenshots/ws1_task2_2.png)
 
 ### task2_3.asm
-
-It shows how the range is checked and summed and what I tested.
 
 | Start and end | Expected | Actual |
 | --- | --- | --- |
