@@ -74,3 +74,56 @@ you can stop this one with Ctrl+A then x.
 ![First character written to cell 0](screenshots/part1_task3_first_character.png)
 
 ![Driver demo: numbers, colours, wrapping, cursor move](screenshots/part1_task3_driver_demo.png)
+
+# Part 2
+
+## Setup: interrupts
+
+> When the key is press the keyboard raises IRQ1 the pic then turns it into interrupt 33 then the cpu looks up entry 33 in the IDT and then moves to the interrupt_handler_33, then that pushes and error code of 0 and 33 which then it jumps to the common handler, which saves that then registers and calles the interrupt_hander again then it acknowledges the PIC then it gets saved and registered and the iret returns it
+> The PIC is mapped to start at 32 because by default it interrupts the overlap the cpus own exception numbers from 0 to 31. then IRQ1 becomes 32+1 = 33
+> the pic remap covers every line and then interrupts_install_idt uncovers only the keyboard. only interrupt 33 has a handler so when an uncovered timer would arrive with nowhere to and reset the machine
+> type.h, pic.h, interrupts.h, interrupt_handlers.s, interrupt_asm.s, hardware_interrupt_enabler, keyboard, most of interrupts.c, and inb. pic.c was not printed; it follows the OS book and the OSDev wiki.
+> some fixes where the header named type.h to match the includes -Isource -Idrivers added to CFLAGS; keyboard.c includes keyboard.h; -display curses instead of -curses; port 20001 instead of the out-of-range 75454.
+
+## Task 1: displaying keyboard input
+
+> The handler reacs the scan code from port 0x60 and then converts it using keyboard_scan_code_to_ascii.
+> every key sends two codes which are the pressing and releasing of the key. the release has a set bit of 7 so that if (!(input & 0x80)) skips it; otherwise every key would appear twice.
+> there are three branches for special inputs; backspace calls fb_backspace, newline calls fb_newline, anything else calls fb_write_char
+> the fb_backspace function causes the cell to go back one, then writes and space ther and moves the cursor onto it.
+> the only real limitations i have notices which i have yet to include is different keyboard languages, no shift meaning no captial letters.
+
+![Typed text with Enter](screenshots/part2_task1_keyboard_input.png)
+
+## Task 2: input buffer
+
+> the handler function i have made only runs when a key input is detected but the kernel only wants the characters later, so a 256-byte circular buffer sits between them.
+> Only the handler moves write_index; it only getc moves read_index. both wrap with %INPUT_BUFFER_SIZE
+> The input buffer is empty when two are equal and its full when the write index + 1 % size is equal to read_index and when the new key is released and pressed.
+> getc returns 0 when empty otherwise the next character
+> the realine loops on getc, it ignores 0 then ends on a newline by writing the 0 terminator, the removes the last character on backspace. the most it can store is size -1 character so there is always room for the terminator
+> the size limit is covered above
+> the readline is called from kmain and the terminal, it is never inside the handler because interrupts are off in ther and it would wait forever for a key.
+> in the screen shot there was a green echo this was a temp test look in kmain, later replaced by the terminal.
+
+![A typed line returned by readline and printed in green](screenshots/part2_task2_readline.png)
+
+## Task 3: terminal
+
+> the function struct command pairs a name with a function pointer taking char *args. the table is an array containing 4: echo,clear,version,help.
+> the terminal run is a loop which goes on forever till shutdown: it prints myos>, calls readline, skips leading spaces and ignores empty lines
+> the terminal finds the first space and overwrites it with -, which then it splits the line in place: name is the command word and args points at the rest.
+> It also seaches the table with str_equal (there is no C library in the code meaning ther eis no strcmp) and then it calls the matching function through its pointer. If there is no match found it prints Unknown Command: with its name.
+> The Help function walks the table, so a new command added to the table appears in help automatically.
+
+
+![Terminal session](screenshots/part2_task3_terminal.png)
+
+## Sources and help
+
+- Erik Helin and Adam Renberg, *The Little Book about OS Development*, chapters 2 to 6.
+- OSDev wiki, "8259 PIC".
+- Module lecture slides and worksheets, including the provided interrupt and keyboard code.
+> AI use: say plainly what you used it for and which parts it wrote or
+> corrected, and that you understand and can explain the submitted code.
+> Name anyone you worked with, or say you worked alone.
