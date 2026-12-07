@@ -7,7 +7,8 @@ OBJECTS = source/loader.o \
           drivers/interrupt_handlers.o \
           drivers/interrupts.o \
           drivers/keyboard.o \
-          drivers/pic.o
+          drivers/pic.o \
+	  source/terminal.o
 
 CC = gcc
 

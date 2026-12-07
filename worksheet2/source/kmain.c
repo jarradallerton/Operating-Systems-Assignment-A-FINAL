@@ -2,6 +2,7 @@
 #include "frame_buffer.h"
 #include "interrupts.h"
 #include "hardware_interrupt_enabler.h"
+#include "terminal.h"
 
 int sum_of_three(int arg1, int arg2, int arg3)
 {
@@ -53,14 +54,6 @@ void kmain(void)
     fb_write_string("Moved to column 30, row 20");
     interrupts_install_idt();
     enable_hardware_interrupts();
-    char line[64];
-
-    fb_write_string("\nType a line and press Enter:\n");
-    while (1) {
-        readline(line, 64);
-        fb_set_colour(FB_GREEN, FB_BLACK);
-        fb_write_string(line);
-        fb_write_char('\n');
-        fb_set_colour(FB_LIGHT_GREY, FB_BLACK);
-    }
+    fb_write_char('\n');
+    terminal_run();
 }
